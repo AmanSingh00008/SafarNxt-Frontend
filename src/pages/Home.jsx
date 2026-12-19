@@ -13,7 +13,7 @@ const Globe = lazy(() =>
 // ── Hero Text Content ─────────────────────────────────────────────────────────
 // Rendered twice: once "sharp" (base layer) and once inside a masked "blurred"
 // overlay layer. Moving the mouse creates an inner-blur / outer-clear lens effect.
-function HeroTextContent() {
+function HeroTextContent({ decorative = false }) {
   return (
     <>
       <motion.p
@@ -48,15 +48,20 @@ function HeroTextContent() {
         transition={{ delay: 0.7 }}
         className="mt-9 flex gap-3"
       >
-        <Link to="/destinations" className="gold-button">
-          Explore journeys
-        </Link>
-        <a
-          href="#philosophy"
-          className="flex items-center px-4 text-[10px] uppercase tracking-[.16em] text-white/65"
-        >
-          Our philosophy <ArrowDown size={15} className="ml-2" />
-        </a>
+        {decorative ? (
+          <span className="gold-button">Explore journeys</span>
+        ) : (
+          <Link to="/destinations" className="gold-button">Explore journeys</Link>
+        )}
+        {decorative ? (
+          <span className="flex items-center px-4 text-[10px] uppercase tracking-[.16em] text-white/65">
+            Our philosophy <ArrowDown size={15} className="ml-2" />
+          </span>
+        ) : (
+          <a href="#philosophy" className="flex items-center px-4 text-[10px] uppercase tracking-[.16em] text-white/65">
+            Our philosophy <ArrowDown size={15} className="ml-2" />
+          </a>
+        )}
       </motion.div>
     </>
   );
@@ -150,7 +155,7 @@ export default function Home() {
                     : "none",
                 }}
               />
-              <HeroTextContent />
+              <HeroTextContent decorative />
             </div>
           </div>
 
