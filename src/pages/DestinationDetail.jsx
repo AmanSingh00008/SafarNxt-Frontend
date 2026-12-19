@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Check, ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
+import { RouteBoundary } from '../components/ui/RouteBoundary';
 import { destinations } from "../store/useTravelStore";
 
 const Landmark = lazy(() =>
@@ -103,9 +104,11 @@ export default function DestinationDetail() {
           </div>
 
           <div>
-            <Suspense fallback={<div className="h-64 bg-[#182320]" />}>
-              <Landmark id={d.id} />
-            </Suspense>
+            <RouteBoundary key={d.id} fallback={<img className="h-64 w-full object-cover" src={d.image} alt={d.name} />}>
+              <Suspense fallback={<div className="h-64 bg-[#182320]" />}>
+                <Landmark id={d.id} />
+              </Suspense>
+            </RouteBoundary>
             <p className="mt-3 text-xs text-black/45">
               A small study in place — explore gently.
             </p>

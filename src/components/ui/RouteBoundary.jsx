@@ -9,6 +9,7 @@ export class RouteBoundary extends Component {
 
   render() {
     if (!this.state.failed) return this.props.children;
+    if (this.props.fallback) return this.props.fallback;
     return (
       <section className="min-h-screen bg-ink px-6 pt-40 pb-24">
         <h1 className="serif text-5xl">This page couldn’t load</h1>

@@ -120,6 +120,7 @@ export default function Home() {
               camera={{ position: [0, 0, 5.5], fov: 38 }}
               dpr={[1, 1.5]}
               gl={{ antialias: false }}
+              fallback={<div className="h-full bg-[radial-gradient(circle_at_65%_45%,#18343a,transparent_38%)]" aria-hidden="true" />}
             >
               <Globe />
             </Canvas>
