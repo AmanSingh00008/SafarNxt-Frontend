@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { destinationOptions, filterDestinations } from '../src/store/destinationFilters.js';
+
+const rows = [
+  { id: 'raj', name: 'Rajasthan', region: 'India', type: 'Heritage' },
+  { id: 'amalfi', name: 'Amalfi Coast', region: 'Europe', type: 'Coastal' },
+  { id: 'goa', name: 'Goa', region: 'India', type: 'Coastal' },
+];
+
+test('exposes all catalog types and lets either facet be cleared independently', () => {
+  assert.deepEqual(destinationOptions(rows, 'type'), ['Coastal', 'Heritage']);
+  assert.deepEqual(filterDestinations(rows, 'India', 'Coastal'), [rows[2]]);
+  assert.deepEqual(filterDestinations(rows, 'India', ''), [rows[0], rows[2]]);
+  assert.deepEqual(filterDestinations(rows, '', 'Coastal'), [rows[1], rows[2]]);
+});

@@ -3,30 +3,15 @@ import { motion } from "framer-motion";
 import { destinations } from "../store/useTravelStore";
 import { DestinationCard } from "../components/ui/DestinationCard";
 
-const FILTERS = [
-  ["All", "region"],
-  ["Europe", "region"],
-  ["Asia", "region"],
-  ["India", "region"],
-  ["Americas", "region"],
-  ["Coastal", "type"],
-  ["Culture", "type"],
-  ["Adventure", "type"],
-];
+import { destinationOptions, filterDestinations } from '../store/destinationFilters.js';
+
+const regions = destinationOptions(destinations, 'region');
+const types = destinationOptions(destinations, 'type');
 
 export default function Destinations() {
-  const [region, setRegion] = useState("All");
-  const [type, setType] = useState("All");
-
-  const filtered = useMemo(
-    () =>
-      destinations.filter(
-        (d) =>
-          (region === "All" || d.region === region) &&
-          (type === "All" || d.type === type),
-      ),
-    [region, type],
-  );
+  const [region, setRegion] = useState('');
+  const [type, setType] = useState('');
+  const filtered = useMemo(() => filterDestinations(destinations, region, type), [region, type]);
 
   return (
     <section className="min-h-screen bg-ink px-6 pb-28 pt-40 lg:px-10">
@@ -36,22 +21,19 @@ export default function Destinations() {
           Places with a lasting effect.
         </h1>
 
-        {/* Filter bar */}
-        <div className="mt-12 flex flex-wrap gap-3 border-y border-white/10 py-5">
-          {FILTERS.map(([label, kind]) => {
-            const isActive = (kind === "region" ? region : type) === label;
-            return (
-              <button
-                key={label}
-                onClick={() =>
-                  kind === "region" ? setRegion(label) : setType(label)
-                }
-                className={`filter-btn ${isActive ? "active" : ""}`}
-              >
-                {label}
-              </button>
-            );
-          })}
+        <div className="mt-12 flex flex-wrap gap-5 border-y border-white/10 py-5">
+          <label className="text-sm">Region
+            <select className="ml-2 bg-ink p-2" value={region} onChange={event => setRegion(event.target.value)}>
+              <option value="">All regions</option>
+              {regions.map(value => <option key={value}>{value}</option>)}
+            </select>
+          </label>
+          <label className="text-sm">Trip type
+            <select className="ml-2 bg-ink p-2" value={type} onChange={event => setType(event.target.value)}>
+              <option value="">All types</option>
+              {types.map(value => <option key={value}>{value}</option>)}
+            </select>
+          </label>
         </div>
 
         {/* Cards */}
