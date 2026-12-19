@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTravelStore } from '../../store/useTravelStore';
 
-export function BookingForm() {
+export function BookingForm({ journey }) {
     const { booking, updateBooking } = useTravelStore();
     const [reviewed, setReviewed] = useState(false);
 
@@ -19,6 +19,7 @@ export function BookingForm() {
             <div className="py-12 text-center">
                 <p className="eyebrow">Demo preview</p>
                 <h3 className="serif mt-4 text-4xl">Your draft is ready.</h3>
+                {journey && <p className="mt-4">Selected journey: {journey}</p>}
                 <p className="mx-auto mt-4 max-w-sm text-sm text-black/55">
                     Nothing was sent. This demo keeps the draft in this tab.
                 </p>
@@ -30,6 +31,7 @@ export function BookingForm() {
 
     return (
         <form onSubmit={submit} className="grid gap-x-12 md:grid-cols-2">
+            {journey && <p className="md:col-span-2 mb-3">Selected journey: {journey}</p>}
             <p className="md:col-span-2 text-sm text-black/60">Demo form: use sample details. This form does not send an inquiry.</p>
             <input
                 required

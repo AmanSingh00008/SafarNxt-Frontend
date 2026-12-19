@@ -1,6 +1,11 @@
+import { useSearchParams } from 'react-router-dom';
+import { destinations } from '../store/useTravelStore';
+import { findRequestedJourney } from '../store/destinationFilters.js';
 import { BookingForm } from '../components/ui/BookingForm';
 
 export default function Contact() {
+    const [params] = useSearchParams();
+    const journey = findRequestedJourney(destinations, params.get('journey'));
     return (
         <section className="min-h-screen bg-ivory px-6 pb-28 pt-40 text-[#1b1b1b] lg:px-10">
             <div className="mx-auto max-w-5xl">
@@ -28,7 +33,7 @@ export default function Contact() {
                         </p>
                     </div>
 
-                    <BookingForm />
+                    <BookingForm journey={journey?.name} />
                 </div>
             </div>
         </section>

@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { Check, ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
 import { RouteBoundary } from '../components/ui/RouteBoundary';
+import { findRequestedJourney } from "../store/destinationFilters.js";
 import { destinations } from "../store/useTravelStore";
 
 const Landmark = lazy(() =>
@@ -19,7 +20,7 @@ const INCLUDES = [
 
 export default function DestinationDetail() {
   const { slug } = useParams();
-  const d = destinations.find((destination) => destination.id === slug);
+  const d = findRequestedJourney(destinations, slug);
   if (!d) {
     return (
       <section className="min-h-screen bg-ink px-6 pb-28 pt-40 lg:px-10">
@@ -170,7 +171,7 @@ export default function DestinationDetail() {
                           transition-colors duration-300 hover:text-white/75">
               Every departure starts with a conversation.
             </p>
-            <Link className="gold-button mt-6" to="/contact">
+            <Link className="gold-button mt-6" to={{ pathname: "/contact", search: new URLSearchParams({ journey: d.id }).toString() }}>
               Start planning
             </Link>
           </motion.div>

@@ -7,3 +7,7 @@ export function filterDestinations(rows, region, type, search = '') {
   return rows.filter(row =>
     row.name.toLowerCase().includes(query) && (region === '' || row.region === region) && (type === '' || row.type === type));
 }
+
+export function findRequestedJourney(rows, slug) {
+  return rows.find(journey => journey.id === slug) ?? null;
+}

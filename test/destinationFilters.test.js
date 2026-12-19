@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { destinationOptions, filterDestinations } from '../src/store/destinationFilters.js';
+import { destinationOptions, filterDestinations, findRequestedJourney } from '../src/store/destinationFilters.js';
 
 const rows = [
   { id: 'raj', name: 'Rajasthan', region: 'India', type: 'Heritage' },
@@ -18,4 +18,10 @@ test('exposes all catalog types and lets either facet be cleared independently',
 test('searches destination names case-insensitively within selected facets', () => {
   assert.deepEqual(filterDestinations(rows, 'Europe', '', ' AMALFI '), [rows[1]]);
   assert.deepEqual(filterDestinations(rows, 'India', 'Coastal', 'Rajasthan'), []);
+});
+
+test('planning links resolve only known journey IDs and preserve direct form access', () => {
+  assert.equal(findRequestedJourney(rows, 'raj'), rows[0]);
+  assert.equal(findRequestedJourney(rows, 'unknown'), null);
+  assert.equal(findRequestedJourney(rows, null), null);
 });
