@@ -18,7 +18,16 @@ const INCLUDES = [
 
 export default function DestinationDetail() {
   const { slug } = useParams();
-  const d = destinations.find((x) => x.id === slug) || destinations[0];
+  const d = destinations.find((destination) => destination.id === slug);
+  if (!d) {
+    return (
+      <section className="min-h-screen bg-ink px-6 pb-28 pt-40 lg:px-10">
+        <h1 className="serif text-5xl">Journey not found</h1>
+        <p className="mt-5 text-white/75">This destination is not in the collection.</p>
+        <Link to="/destinations" className="gold-button mt-6">See all journeys</Link>
+      </section>
+    );
+  }
 
   return (
     <>
