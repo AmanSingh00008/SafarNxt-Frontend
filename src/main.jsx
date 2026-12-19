@@ -16,8 +16,9 @@ function App() {
   return (
     <BrowserRouter>
       <ScrollProvider>
+        <a className="skip-to-content" data-native-anchor href="#main-content">Skip to content</a>
         <Navbar />
-        <main>
+        <main id="main-content" tabIndex={-1}>
           <Suspense fallback={<Loader />}>
             <Routes>
               <Route path="/" element={<Home />} />

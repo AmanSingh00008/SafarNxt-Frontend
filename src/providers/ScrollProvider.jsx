@@ -62,7 +62,7 @@ export function ScrollProvider({ children }) {
 
     const onAnchorClick = (e) => {
       const link = e.target.closest('a[href^="#"]');
-      if (!link) return;
+      if (!link || link.hasAttribute('data-native-anchor')) return;
       const href = link.getAttribute('href');
       if (!href || href === '#') return;
       const target = document.querySelector(href);
