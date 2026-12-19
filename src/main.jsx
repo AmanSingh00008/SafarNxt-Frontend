@@ -1,8 +1,9 @@
 import React, { Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Link, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Link, Routes, Route, useLocation } from 'react-router-dom';
 import { Navbar } from './components/ui/Navbar';
 import { Footer } from './components/ui/Footer';
+import { RouteBoundary } from './components/ui/RouteBoundary';
 import './styles.css';
 import { ScrollProvider } from './providers/ScrollProvider';
 
@@ -11,7 +12,7 @@ const Destinations = lazy(() => import('./pages/Destinations'));
 const DestinationDetail = lazy(() => import('./pages/DestinationDetail'));
 const About = lazy(() => import('./pages/About'));
 const Contact = lazy(() => import('./pages/Contact'));
-const Loader = () => <div className="route-loader"><span>SAFARNXT</span><i /></div>;
+const Loader = () => <div className="route-loader" role="status"><span>Loading SafarNxt…</span><i aria-hidden="true" /></div>;
 function MissingRoute() {
   return (
     <section className="min-h-screen bg-ink px-6 pt-40 pb-24">
@@ -21,6 +22,10 @@ function MissingRoute() {
     </section>
   );
 }
+function CurrentRoute({ children }) {
+  const { pathname } = useLocation();
+  return <RouteBoundary key={pathname}>{children}</RouteBoundary>;
+}
 function App() {
   return (
     <BrowserRouter>
@@ -28,7 +33,7 @@ function App() {
         <a className="skip-to-content" data-native-anchor href="#main-content">Skip to content</a>
         <Navbar />
         <main id="main-content" tabIndex={-1}>
-          <Suspense fallback={<Loader />}>
+          <CurrentRoute><Suspense fallback={<Loader />}>
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/destinations" element={<Destinations />} />
@@ -37,7 +42,7 @@ function App() {
               <Route path="/contact" element={<Contact />} />
               <Route path="*" element={<MissingRoute />} />
             </Routes>
-          </Suspense>
+          </Suspense></CurrentRoute>
         </main>
         <Footer />
       </ScrollProvider>
