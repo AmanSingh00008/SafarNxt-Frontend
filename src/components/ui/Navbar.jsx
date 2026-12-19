@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { useScroll } from '../../providers/ScrollProvider';
 
 export function Navbar() {
+  const location = useLocation();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { stopLenis, startLenis } = useScroll();
@@ -19,6 +20,20 @@ export function Navbar() {
     else startLenis();
     return () => startLenis();
   }, [open, stopLenis, startLenis]);
+
+  useEffect(() => { setOpen(false); }, [location.key]);
+
+  useEffect(() => {
+    if (!open) return;
+    const closeOnEscape = event => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        document.getElementById('mobile-menu-toggle')?.focus();
+      }
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [open]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 30);
@@ -55,7 +70,10 @@ export function Navbar() {
         <button
           className="md:hidden transition-transform duration-200 hover:scale-110 hover:text-gold"
           onClick={() => setOpen(!open)}
+          id="mobile-menu-toggle"
           aria-label="Menu"
+          aria-expanded={open}
+          aria-controls="mobile-navigation"
         >
           {open ? <X /> : <Menu />}
         </button>
@@ -65,6 +83,7 @@ export function Navbar() {
       {open && (
         <div
           className="border-t border-white/10 bg-ink px-6 py-6 md:hidden"
+          id="mobile-navigation"
           data-lenis-prevent
         >
           {links.map(([l, p]) => (
