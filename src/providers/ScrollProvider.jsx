@@ -34,56 +34,73 @@ export function ScrollProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    const lenis = new Lenis({
-      duration: 1.25,
-      easing: lenisEase,
-      smoothWheel: true,
-      syncTouch: false,
-    });
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let cleanup = () => {};
+    function setup() {
+      cleanup();
+      cleanup = () => {};
+      if (preference.matches) return;
+      cleanup = installSmoothScroll();
+    }
+    function installSmoothScroll() {
+      const lenis = new Lenis({
+        duration: 1.25,
+        easing: lenisEase,
+        smoothWheel: true,
+        syncTouch: false,
+      });
 
-    lenisRef.current = lenis;
+      lenisRef.current = lenis;
 
-    lenis.on('scroll', ScrollTrigger.update);
+      lenis.on('scroll', ScrollTrigger.update);
 
-    const onTicker = (time) => {
-      lenis.raf(time * 1000);
-    };
-    gsap.ticker.add(onTicker);
-    gsap.ticker.lagSmoothing(0);
+      const onTicker = (time) => {
+        lenis.raf(time * 1000);
+      };
+      gsap.ticker.add(onTicker);
+      gsap.ticker.lagSmoothing(0);
 
-    const onLoad = () => refreshScroll();
-    window.addEventListener('load', onLoad);
+      const onLoad = () => refreshScroll();
+      window.addEventListener('load', onLoad);
 
-    const onResize = () => refreshScroll();
-    window.addEventListener('resize', onResize);
+      const onResize = () => refreshScroll();
+      window.addEventListener('resize', onResize);
 
-    document.fonts?.ready?.then(() => refreshScroll());
-    requestAnimationFrame(() => refreshScroll());
+      document.fonts?.ready?.then(() => refreshScroll());
+      requestAnimationFrame(() => refreshScroll());
 
-    const onAnchorClick = (e) => {
-      const link = e.target.closest('a[href^="#"]');
-      if (!link || link.hasAttribute('data-native-anchor')) return;
-      const href = link.getAttribute('href');
-      if (!href || href === '#') return;
-      const target = document.querySelector(href);
-      if (!target) return;
-      e.preventDefault();
-      lenis.scrollTo(target);
-    };
-    document.addEventListener('click', onAnchorClick);
+      const onAnchorClick = (e) => {
+        const link = e.target.closest('a[href^="#"]');
+        if (!link || link.hasAttribute('data-native-anchor')) return;
+        const href = link.getAttribute('href');
+        if (!href || href === '#') return;
+        const target = document.querySelector(href);
+        if (!target) return;
+        e.preventDefault();
+        lenis.scrollTo(target);
+      };
+      document.addEventListener('click', onAnchorClick);
 
+      return () => {
+        document.removeEventListener('click', onAnchorClick);
+        window.removeEventListener('load', onLoad);
+        window.removeEventListener('resize', onResize);
+        gsap.ticker.remove(onTicker);
+        lenis.destroy();
+        lenisRef.current = null;
+      };
+    }
+    setup();
+    preference.addEventListener('change', setup);
     return () => {
-      document.removeEventListener('click', onAnchorClick);
-      window.removeEventListener('load', onLoad);
-      window.removeEventListener('resize', onResize);
-      gsap.ticker.remove(onTicker);
-      lenis.destroy();
-      lenisRef.current = null;
+      cleanup();
+      preference.removeEventListener('change', setup);
     };
   }, [refreshScroll]);
 
   useEffect(() => {
-    lenisRef.current?.scrollTo(0, { immediate: true });
+    if (lenisRef.current) lenisRef.current.scrollTo(0, { immediate: true });
+    else window.scrollTo(0, 0);
     const id = requestAnimationFrame(() => refreshScroll());
     return () => cancelAnimationFrame(id);
   }, [location.pathname, refreshScroll]);

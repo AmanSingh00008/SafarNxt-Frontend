@@ -1,4 +1,5 @@
 import React, { Suspense, lazy } from 'react';
+import { MotionConfig } from 'framer-motion';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, Routes, Route, useLocation } from 'react-router-dom';
 import { Navbar } from './components/ui/Navbar';
@@ -28,7 +29,7 @@ function CurrentRoute({ children }) {
 }
 function App() {
   return (
-    <BrowserRouter>
+    <MotionConfig reducedMotion="user"><BrowserRouter>
       <ScrollProvider>
         <a className="skip-to-content" data-native-anchor href="#main-content">Skip to content</a>
         <Navbar />
@@ -46,7 +47,7 @@ function App() {
         </main>
         <Footer />
       </ScrollProvider>
-    </BrowserRouter>
+    </BrowserRouter></MotionConfig>
   );
 }
 createRoot(document.getElementById('root')).render(<React.StrictMode><App /></React.StrictMode>);
