@@ -11,7 +11,8 @@ const types = destinationOptions(destinations, 'type');
 export default function Destinations() {
   const [region, setRegion] = useState('');
   const [type, setType] = useState('');
-  const filtered = useMemo(() => filterDestinations(destinations, region, type), [region, type]);
+  const [search, setSearch] = useState('');
+  const filtered = useMemo(() => filterDestinations(destinations, region, type, search), [region, type, search]);
 
   return (
     <section className="min-h-screen bg-ink px-6 pb-28 pt-40 lg:px-10">
@@ -22,6 +23,10 @@ export default function Destinations() {
         </h1>
 
         <div className="mt-12 flex flex-wrap gap-5 border-y border-white/10 py-5">
+          <label className="text-sm">Find a destination
+            <input className="ml-2 bg-ink p-2" type="search" value={search}
+              onChange={event => setSearch(event.target.value)} />
+          </label>
           <label className="text-sm">Region
             <select className="ml-2 bg-ink p-2" value={region} onChange={event => setRegion(event.target.value)}>
               <option value="">All regions</option>

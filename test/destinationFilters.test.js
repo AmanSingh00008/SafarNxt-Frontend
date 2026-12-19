@@ -14,3 +14,8 @@ test('exposes all catalog types and lets either facet be cleared independently',
   assert.deepEqual(filterDestinations(rows, 'India', ''), [rows[0], rows[2]]);
   assert.deepEqual(filterDestinations(rows, '', 'Coastal'), [rows[1], rows[2]]);
 });
+
+test('searches destination names case-insensitively within selected facets', () => {
+  assert.deepEqual(filterDestinations(rows, 'Europe', '', ' AMALFI '), [rows[1]]);
+  assert.deepEqual(filterDestinations(rows, 'India', 'Coastal', 'Rajasthan'), []);
+});
