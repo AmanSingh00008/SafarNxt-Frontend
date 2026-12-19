@@ -22,6 +22,9 @@ export function BookingForm() {
                 <p className="mx-auto mt-4 max-w-sm text-sm text-black/55">
                     Nothing was sent. This demo keeps the draft in this tab.
                 </p>
+                <button className="gold-button mt-6" type="button" onClick={() => setReviewed(false)}>
+                    Edit draft
+                </button>
             </div>
         );
 
@@ -31,6 +34,7 @@ export function BookingForm() {
             <input
                 required
                 className={inputClass}
+                aria-label="Name"
                 placeholder="Your name"
                 value={booking.name || ''}
                 onChange={(e) => updateBooking({ name: e.target.value })}
@@ -39,11 +43,13 @@ export function BookingForm() {
                 required
                 type="email"
                 className={inputClass}
+                aria-label="Email address"
                 placeholder="Email address"
                 value={booking.email || ''}
                 onChange={(e) => updateBooking({ email: e.target.value })}
             />
             <select
+                aria-label="Trip style"
                 className={inputClass}
                 value={booking.style || ''}
                 onChange={(e) => updateBooking({ style: e.target.value })}
@@ -55,6 +61,7 @@ export function BookingForm() {
             </select>
             <input
                 className={inputClass}
+                aria-label="Departure timing"
                 placeholder="When would you like to leave?"
                 value={booking.date || ''}
                 onChange={(e) => updateBooking({ date: e.target.value })}
@@ -62,6 +69,7 @@ export function BookingForm() {
             <textarea
                 className={`${inputClass} md:col-span-2`}
                 rows="3"
+                aria-label="Trip notes"
                 placeholder="Tell us what you are dreaming of"
                 value={booking.note || ''}
                 onChange={(e) => updateBooking({ note: e.target.value })}
