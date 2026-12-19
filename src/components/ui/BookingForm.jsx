@@ -3,7 +3,7 @@ import { useTravelStore } from '../../store/useTravelStore';
 
 export function BookingForm() {
     const { booking, updateBooking } = useTravelStore();
-    const [sent, setSent] = useState(false);
+    const [reviewed, setReviewed] = useState(false);
 
     const inputClass =
         'form-input-hover w-full border-b border-black/20 bg-transparent py-4 text-sm ' +
@@ -11,22 +11,23 @@ export function BookingForm() {
 
     function submit(e) {
         e.preventDefault();
-        setSent(true);
+        setReviewed(true);
     }
 
-    if (sent)
+    if (reviewed)
         return (
             <div className="py-12 text-center">
-                <p className="eyebrow">Received</p>
-                <h3 className="serif mt-4 text-4xl">Your next chapter begins here.</h3>
+                <p className="eyebrow">Demo preview</p>
+                <h3 className="serif mt-4 text-4xl">Your draft is ready.</h3>
                 <p className="mx-auto mt-4 max-w-sm text-sm text-black/55">
-                    Our travel designers will be in touch within one working day.
+                    Nothing was sent. This demo keeps the draft in this tab.
                 </p>
             </div>
         );
 
     return (
         <form onSubmit={submit} className="grid gap-x-12 md:grid-cols-2">
+            <p className="md:col-span-2 text-sm text-black/60">Demo form: use sample details. This form does not send an inquiry.</p>
             <input
                 required
                 className={inputClass}
@@ -66,7 +67,7 @@ export function BookingForm() {
                 onChange={(e) => updateBooking({ note: e.target.value })}
             />
             <button className="gold-button mt-7 w-fit" type="submit">
-                Begin a conversation
+                Preview draft
             </button>
         </form>
     );
