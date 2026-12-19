@@ -41,6 +41,16 @@ export default function Destinations() {
           </label>
         </div>
 
+        <div className="mt-6 flex items-center gap-4">
+          <p role="status">{filtered.length} {filtered.length === 1 ? 'journey' : 'journeys'}</p>
+          {(region || type || search) && <button type="button" className="filter-btn" onClick={() => {
+            setRegion('');
+            setType('');
+            setSearch('');
+          }}>Clear search and filters</button>}
+        </div>
+        {!filtered.length && <p className="mt-8 text-white/65">No journeys match. Try changing one of your filters.</p>}
+
         {/* Cards */}
         <motion.div
           layout
