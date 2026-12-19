@@ -24,6 +24,14 @@ export function Navbar() {
   useEffect(() => { setOpen(false); }, [location.key]);
 
   useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 768px)');
+    const closeOnDesktop = () => { if (desktop.matches) setOpen(false); };
+    desktop.addEventListener('change', closeOnDesktop);
+    closeOnDesktop();
+    return () => desktop.removeEventListener('change', closeOnDesktop);
+  }, []);
+
+  useEffect(() => {
     if (!open) return;
     const closeOnEscape = event => {
       if (event.key === 'Escape') {
