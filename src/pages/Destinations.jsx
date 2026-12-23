@@ -23,7 +23,7 @@ export default function Destinations() {
         </h1>
 
         <div className="mt-12 flex flex-wrap gap-5 border-y border-white/10 py-5">
-          <label className="text-sm">Find a destination
+          <label className="text-sm">Search by destination, region or trip type
             <input className="ml-2 bg-ink p-2" type="search" value={search}
               onChange={event => setSearch(event.target.value)} />
           </label>

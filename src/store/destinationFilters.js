@@ -3,9 +3,12 @@ export function destinationOptions(rows, key) {
 }
 
 export function filterDestinations(rows, region, type, search = '') {
-  const query = search.trim().toLowerCase();
-  return rows.filter(row =>
-    row.name.toLowerCase().includes(query) && (region === '' || row.region === region) && (type === '' || row.type === type));
+  const terms = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return rows.filter(row => {
+    const fields = [row.name, row.region, row.type].map(value => String(value ?? '').toLowerCase());
+    return terms.every(term => fields.some(field => field.includes(term))) &&
+      (region === '' || row.region === region) && (type === '' || row.type === type);
+  });
 }
 
 export function findRequestedJourney(rows, slug) {

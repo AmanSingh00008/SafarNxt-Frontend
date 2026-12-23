@@ -25,3 +25,9 @@ test('planning links resolve only known journey IDs and preserve direct form acc
   assert.equal(findRequestedJourney(rows, 'unknown'), null);
   assert.equal(findRequestedJourney(rows, null), null);
 });
+
+test('searches every token across destination, region and trip type', () => {
+  assert.deepEqual(filterDestinations(rows, '', '', 'india coastal'), [rows[2]]);
+  assert.deepEqual(filterDestinations(rows, '', '', ' EUROPE amalfi '), [rows[1]]);
+  assert.deepEqual(filterDestinations(rows, '', 'Heritage', 'coastal'), []);
+});
