@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { destinations } from "../store/useTravelStore";
 import { DestinationCard } from "../components/ui/DestinationCard";
 
-import { destinationOptions, filterDestinations } from '../store/destinationFilters.js';
+import { destinationOptions, filterDestinations, sortDestinations } from '../store/destinationFilters.js';
 
 const regions = destinationOptions(destinations, 'region');
 const types = destinationOptions(destinations, 'type');
@@ -12,7 +12,8 @@ export default function Destinations() {
   const [region, setRegion] = useState('');
   const [type, setType] = useState('');
   const [search, setSearch] = useState('');
-  const filtered = useMemo(() => filterDestinations(destinations, region, type, search), [region, type, search]);
+  const [order, setOrder] = useState('featured');
+  const filtered = useMemo(() => sortDestinations(filterDestinations(destinations, region, type, search), order), [region, type, search, order]);
 
   return (
     <section className="min-h-screen bg-ink px-6 pb-28 pt-40 lg:px-10">
@@ -37,6 +38,13 @@ export default function Destinations() {
             <select className="ml-2 bg-ink p-2" value={type} onChange={event => setType(event.target.value)}>
               <option value="">All types</option>
               {types.map(value => <option key={value}>{value}</option>)}
+            </select>
+          </label>
+          <label className="text-sm">Sort journeys
+            <select className="ml-2 bg-ink p-2" value={order} onChange={event => setOrder(event.target.value)}>
+              <option value="featured">Featured</option>
+              <option value="name-asc">Name A–Z</option>
+              <option value="name-desc">Name Z–A</option>
             </select>
           </label>
         </div>

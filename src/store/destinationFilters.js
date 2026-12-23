@@ -14,3 +14,11 @@ export function filterDestinations(rows, region, type, search = '') {
 export function findRequestedJourney(rows, slug) {
   return rows.find(journey => journey.id === slug) ?? null;
 }
+
+export function sortDestinations(rows, order) {
+  if (order === 'name-asc' || order === 'name-desc') {
+    const direction = order === 'name-asc' ? 1 : -1;
+    return [...rows].sort((a, b) => direction * a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+  }
+  return rows;
+}
