@@ -22,3 +22,10 @@ export function sortDestinations(rows, order) {
   }
   return rows;
 }
+
+export function countDestinationOptions(rows, key) {
+  return rows.reduce((counts, row) => {
+    counts.set(row[key], (counts.get(row[key]) ?? 0) + 1);
+    return counts;
+  }, new Map());
+}

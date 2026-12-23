@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { destinationOptions, filterDestinations, findRequestedJourney, sortDestinations } from '../src/store/destinationFilters.js';
+import { destinationOptions, filterDestinations, findRequestedJourney, sortDestinations, countDestinationOptions } from '../src/store/destinationFilters.js';
 
 const rows = [
   { id: 'raj', name: 'Rajasthan', region: 'India', type: 'Heritage' },
@@ -36,4 +36,10 @@ test('sorts alphabetically in either direction without reordering the catalog', 
   assert.deepEqual(sortDestinations(rows, 'name-asc'), [rows[1], rows[2], rows[0]]);
   assert.deepEqual(sortDestinations(rows, 'name-desc'), [rows[0], rows[2], rows[1]]);
   assert.deepEqual(sortDestinations(rows, 'featured'), rows);
+});
+
+test('facet counts include only matches under the other active filters', () => {
+  assert.deepEqual([...countDestinationOptions(filterDestinations(rows, '', 'Coastal'), 'region')], [['Europe', 1], ['India', 1]]);
+  assert.deepEqual([...countDestinationOptions(filterDestinations(rows, 'India', ''), 'type')], [['Heritage', 1], ['Coastal', 1]]);
+  assert.equal(countDestinationOptions([], 'type').size, 0);
 });

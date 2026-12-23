@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { destinations } from "../store/useTravelStore";
 import { DestinationCard } from "../components/ui/DestinationCard";
 
-import { destinationOptions, filterDestinations, sortDestinations } from '../store/destinationFilters.js';
+import { destinationOptions, filterDestinations, sortDestinations, countDestinationOptions } from '../store/destinationFilters.js';
 
 const regions = destinationOptions(destinations, 'region');
 const types = destinationOptions(destinations, 'type');
@@ -14,6 +14,9 @@ export default function Destinations() {
   const [search, setSearch] = useState('');
   const [order, setOrder] = useState('featured');
   const filtered = useMemo(() => sortDestinations(filterDestinations(destinations, region, type, search), order), [region, type, search, order]);
+
+  const regionCounts = countDestinationOptions(filterDestinations(destinations, '', type, search), 'region');
+  const typeCounts = countDestinationOptions(filterDestinations(destinations, region, '', search), 'type');
 
   return (
     <section className="min-h-screen bg-ink px-6 pb-28 pt-40 lg:px-10">
@@ -31,13 +34,13 @@ export default function Destinations() {
           <label className="text-sm">Region
             <select className="ml-2 bg-ink p-2" value={region} onChange={event => setRegion(event.target.value)}>
               <option value="">All regions</option>
-              {regions.map(value => <option key={value}>{value}</option>)}
+              {regions.map(value => <option key={value} value={value}>{value} ({regionCounts.get(value) ?? 0})</option>)}
             </select>
           </label>
           <label className="text-sm">Trip type
             <select className="ml-2 bg-ink p-2" value={type} onChange={event => setType(event.target.value)}>
               <option value="">All types</option>
-              {types.map(value => <option key={value}>{value}</option>)}
+              {types.map(value => <option key={value} value={value}>{value} ({typeCounts.get(value) ?? 0})</option>)}
             </select>
           </label>
           <label className="text-sm">Sort journeys
