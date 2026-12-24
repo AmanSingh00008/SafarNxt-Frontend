@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { destinationOptions, filterDestinations, findRequestedJourney, sortDestinations, countDestinationOptions } from '../src/store/destinationFilters.js';
+import { destinationOptions, filterDestinations, findRequestedJourney, sortDestinations, countDestinationOptions, parseCatalogParams, updateCatalogParams } from '../src/store/destinationFilters.js';
 
 const rows = [
   { id: 'raj', name: 'Rajasthan', region: 'India', type: 'Heritage' },
@@ -45,3 +45,5 @@ test('facet counts include only matches under the other active filters', () => {
 });
 
 test('search includes season and highlight words with accent-insensitive matching',()=>{const item={name:'Côte d’Azur',region:'Europe',type:'Coastal',season:'May — Oct',blurb:'Private boats'};assert.deepEqual(filterDestinations([item],'','','cote may boats'),[item]);assert.deepEqual(filterDestinations([item],'','','oct desert'),[]);});
+
+test('catalog links preserve known facets, sort and bounded search while ignoring invalid values',()=>{const p=new URLSearchParams('region=India&type=Coastal&sort=name-desc&q=goa&ref=demo');assert.deepEqual(parseCatalogParams(p,rows),{region:'India',type:'Coastal',search:'goa',order:'name-desc'});const next=updateCatalogParams(p,'type','');assert.equal(next.get('type'),null);assert.equal(next.get('ref'),'demo');assert.equal(p.get('type'),'Coastal');assert.deepEqual(parseCatalogParams(new URLSearchParams('region=x&sort=bad&type=bad'),rows),{region:'',type:'',search:'',order:'featured'});});

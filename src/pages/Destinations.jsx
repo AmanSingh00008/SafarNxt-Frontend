@@ -1,18 +1,21 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { destinations } from "../store/useTravelStore";
 import { DestinationCard } from "../components/ui/DestinationCard";
 
-import { destinationOptions, filterDestinations, sortDestinations, countDestinationOptions } from '../store/destinationFilters.js';
+import { destinationOptions, filterDestinations, sortDestinations, countDestinationOptions, parseCatalogParams, updateCatalogParams } from '../store/destinationFilters.js';
 
 const regions = destinationOptions(destinations, 'region');
 const types = destinationOptions(destinations, 'type');
 
 export default function Destinations() {
-  const [region, setRegion] = useState('');
-  const [type, setType] = useState('');
-  const [search, setSearch] = useState('');
-  const [order, setOrder] = useState('featured');
+  const [params, setParams] = useSearchParams();
+  const { region, type, search, order } = parseCatalogParams(params, destinations);
+  const setRegion = value => setParams(updateCatalogParams(params,'region',value));
+  const setType = value => setParams(updateCatalogParams(params,'type',value));
+  const setSearch = value => setParams(updateCatalogParams(params,'q',value), { replace:true });
+  const setOrder = value => setParams(updateCatalogParams(params,'sort',value));
   const filtered = useMemo(() => sortDestinations(filterDestinations(destinations, region, type, search), order), [region, type, search, order]);
 
   const regionCounts = countDestinationOptions(filterDestinations(destinations, '', type, search), 'region');
@@ -28,7 +31,7 @@ export default function Destinations() {
 
         <div className="mt-12 flex flex-wrap gap-5 border-y border-white/10 py-5">
           <label className="text-sm">Search destinations, trip types, seasons or highlights
-            <input className="ml-2 bg-ink p-2" type="search" value={search}
+            <input className="ml-2 bg-ink p-2" type="search" maxLength={120} value={search}
               onChange={event => setSearch(event.target.value)} />
           </label>
           <label className="text-sm">Region
@@ -55,9 +58,9 @@ export default function Destinations() {
         <div className="mt-6 flex items-center gap-4">
           <p role="status">{filtered.length} {filtered.length === 1 ? 'journey' : 'journeys'}</p>
           {(region || type || search) && <button type="button" className="filter-btn" onClick={() => {
-            setRegion('');
-            setType('');
-            setSearch('');
+            const next = new URLSearchParams(params);
+            ['region','type','q'].forEach(key => next.delete(key));
+            setParams(next);
           }}>Clear search and filters</button>}
         </div>
         {!filtered.length && <p className="mt-8 text-white/65">No journeys match. Try changing one of your filters.</p>}

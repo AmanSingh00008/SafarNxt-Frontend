@@ -30,3 +30,21 @@ export function countDestinationOptions(rows, key) {
     return counts;
   }, new Map());
 }
+
+export function parseCatalogParams(params, rows) {
+  const region = params.get('region') ?? '';
+  const type = params.get('type') ?? '';
+  const order = params.get('sort') ?? 'featured';
+  return {
+    region: destinationOptions(rows, 'region').includes(region) ? region : '',
+    type: destinationOptions(rows, 'type').includes(type) ? type : '',
+    search: (params.get('q') ?? '').slice(0, 120),
+    order: ['name-asc','name-desc'].includes(order) ? order : 'featured',
+  };
+}
+export function updateCatalogParams(params,key,value) {
+  const next = new URLSearchParams(params);
+  if (!value || (key === 'sort' && value === 'featured')) next.delete(key);
+  else next.set(key, value);
+  return next;
+}
