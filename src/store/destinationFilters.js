@@ -3,9 +3,10 @@ export function destinationOptions(rows, key) {
 }
 
 export function filterDestinations(rows, region, type, search = '') {
-  const terms = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const normalize = value => String(value ?? '').normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase('en');
+  const terms = normalize(search).trim().split(/\s+/).filter(Boolean);
   return rows.filter(row => {
-    const fields = [row.name, row.region, row.type].map(value => String(value ?? '').toLowerCase());
+    const fields = [row.name, row.region, row.type, row.season, row.blurb].map(normalize);
     return terms.every(term => fields.some(field => field.includes(term))) &&
       (region === '' || row.region === region) && (type === '' || row.type === type);
   });

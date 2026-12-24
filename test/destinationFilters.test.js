@@ -43,3 +43,5 @@ test('facet counts include only matches under the other active filters', () => {
   assert.deepEqual([...countDestinationOptions(filterDestinations(rows, 'India', ''), 'type')], [['Heritage', 1], ['Coastal', 1]]);
   assert.equal(countDestinationOptions([], 'type').size, 0);
 });
+
+test('search includes season and highlight words with accent-insensitive matching',()=>{const item={name:'Côte d’Azur',region:'Europe',type:'Coastal',season:'May — Oct',blurb:'Private boats'};assert.deepEqual(filterDestinations([item],'','','cote may boats'),[item]);assert.deepEqual(filterDestinations([item],'','','oct desert'),[]);});
