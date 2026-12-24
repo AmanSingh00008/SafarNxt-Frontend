@@ -3,7 +3,8 @@ import { Link, useParams } from "react-router-dom";
 import { Check, ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
 import { RouteBoundary } from '../components/ui/RouteBoundary';
-import { findRequestedJourney } from "../store/destinationFilters.js";
+import { DestinationCard } from "../components/ui/DestinationCard";
+import { findRequestedJourney, relatedJourneys } from "../store/destinationFilters.js";
 import { destinations } from "../store/useTravelStore";
 
 const Landmark = lazy(() =>
@@ -178,6 +179,18 @@ export default function DestinationDetail() {
 
         </div>
       </section>
+      {relatedJourneys(destinations, d).length > 0 && (
+        <section className="bg-ink px-6 pb-24 lg:px-10" aria-labelledby="related-title">
+          <div className="mx-auto max-w-7xl">
+            <h2 id="related-title" className="serif text-4xl">Other journeys to explore</h2>
+            <div className="mt-10 grid gap-6 sm:grid-cols-2">
+              {relatedJourneys(destinations, d).map((journey, index) => (
+                <DestinationCard key={journey.id} destination={journey} index={index} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
     </>
   );
 }

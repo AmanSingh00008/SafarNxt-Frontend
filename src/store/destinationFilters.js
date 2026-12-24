@@ -72,3 +72,10 @@ export function catalogFilterSummary({region,type,search,order,month}) {
   if(order==='name-desc') summary.push('Name Z–A');
   return summary;
 }
+
+export function relatedJourneys(rows, current, limit = 2) {
+  if (!current || !Number.isInteger(limit) || limit < 1) return [];
+  const rank = row => Number(row.type === current.type) + Number(row.region === current.region) * 2;
+  return rows.filter(row => row.id !== current.id)
+    .sort((a,b) => rank(b) - rank(a)).slice(0,limit);
+}
