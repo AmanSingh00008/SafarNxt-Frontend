@@ -1,14 +1,26 @@
+export const travelMonths = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+export function isSeasonMonth(season, month) {
+  if (!month) return true;
+  const index = travelMonths.indexOf(month);
+  const range = String(season ?? '').split(/\s*[—–-]\s*/);
+  const start = travelMonths.indexOf(range[0]);
+  const end = travelMonths.indexOf(range[1] ?? range[0]);
+  if (index < 0 || start < 0 || end < 0 || range.length > 2) return false;
+  return start <= end ? index >= start && index <= end : index >= start || index <= end;
+}
+
 export function destinationOptions(rows, key) {
   return [...new Set(rows.map(row => row[key]))].sort();
 }
 
-export function filterDestinations(rows, region, type, search = '') {
+export function filterDestinations(rows, region, type, search = '', month = '') {
   const normalize = value => String(value ?? '').normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase('en');
   const terms = normalize(search).trim().split(/\s+/).filter(Boolean);
   return rows.filter(row => {
     const fields = [row.name, row.region, row.type, row.season, row.blurb].map(normalize);
     return terms.every(term => fields.some(field => field.includes(term))) &&
-      (region === '' || row.region === region) && (type === '' || row.type === type);
+      (region === '' || row.region === region) && (type === '' || row.type === type) && isSeasonMonth(row.season, month);
   });
 }
 
@@ -38,6 +50,7 @@ export function parseCatalogParams(params, rows) {
   return {
     region: destinationOptions(rows, 'region').includes(region) ? region : '',
     type: destinationOptions(rows, 'type').includes(type) ? type : '',
+    ...(travelMonths.includes(params.get('month')) ? {month: params.get('month')} : {}),
     search: (params.get('q') ?? '').slice(0, 120),
     order: ['name-asc','name-desc'].includes(order) ? order : 'featured',
   };
@@ -49,10 +62,11 @@ export function updateCatalogParams(params,key,value) {
   return next;
 }
 
-export function catalogFilterSummary({region,type,search,order}) {
+export function catalogFilterSummary({region,type,search,order,month}) {
   const summary=[];
   if(region) summary.push(region);
   if(type) summary.push(type);
+  if(month) summary.push('Travel month: '+month);
   if(search.trim()) summary.push('Search: '+search.trim());
   if(order==='name-asc') summary.push('Name A–Z');
   if(order==='name-desc') summary.push('Name Z–A');

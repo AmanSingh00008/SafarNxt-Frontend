@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { destinationOptions, filterDestinations, findRequestedJourney, sortDestinations, countDestinationOptions, parseCatalogParams, updateCatalogParams, catalogFilterSummary } from '../src/store/destinationFilters.js';
+import { destinationOptions, filterDestinations, findRequestedJourney, sortDestinations, countDestinationOptions, parseCatalogParams, updateCatalogParams, catalogFilterSummary, isSeasonMonth } from '../src/store/destinationFilters.js';
 
 const rows = [
   { id: 'raj', name: 'Rajasthan', region: 'India', type: 'Heritage' },
@@ -49,3 +49,5 @@ test('search includes season and highlight words with accent-insensitive matchin
 test('catalog links preserve known facets, sort and bounded search while ignoring invalid values',()=>{const p=new URLSearchParams('region=India&type=Coastal&sort=name-desc&q=goa&ref=demo');assert.deepEqual(parseCatalogParams(p,rows),{region:'India',type:'Coastal',search:'goa',order:'name-desc'});const next=updateCatalogParams(p,'type','');assert.equal(next.get('type'),null);assert.equal(next.get('ref'),'demo');assert.equal(p.get('type'),'Coastal');assert.deepEqual(parseCatalogParams(new URLSearchParams('region=x&sort=bad&type=bad'),rows),{region:'',type:'',search:'',order:'featured'});});
 
 test('reports active filters and sort without showing blank search',()=>{assert.deepEqual(catalogFilterSummary({region:'India',type:'',search:'  goa ',order:'name-desc'}),['India','Search: goa','Name Z–A']);assert.deepEqual(catalogFilterSummary({region:'',type:'',search:' ',order:'featured'}),[]);});
+
+test("travel month includes inclusive seasons spanning new year",()=>{assert.equal(isSeasonMonth("Oct — Mar","Jan"),true);assert.equal(isSeasonMonth("Nov — Mar","Mar"),true);assert.equal(isSeasonMonth("Oct — Mar","Jul"),false);assert.equal(isSeasonMonth("May — Oct","May"),true);assert.equal(isSeasonMonth("May — Oct","Jan"),false);assert.equal(isSeasonMonth("unknown","Jan"),false);const items=[{...rows[0],season:"Oct — Mar"},{...rows[1],season:"May — Oct"}];assert.deepEqual(filterDestinations(items,"","","","Jan"),[items[0]]);assert.equal(parseCatalogParams(new URLSearchParams("month=Jan"),items).month,"Jan");assert.equal(parseCatalogParams(new URLSearchParams("month=oops"),items).month,undefined);});
