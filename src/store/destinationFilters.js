@@ -48,3 +48,13 @@ export function updateCatalogParams(params,key,value) {
   else next.set(key, value);
   return next;
 }
+
+export function catalogFilterSummary({region,type,search,order}) {
+  const summary=[];
+  if(region) summary.push(region);
+  if(type) summary.push(type);
+  if(search.trim()) summary.push('Search: '+search.trim());
+  if(order==='name-asc') summary.push('Name A–Z');
+  if(order==='name-desc') summary.push('Name Z–A');
+  return summary;
+}

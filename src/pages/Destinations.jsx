@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { destinations } from "../store/useTravelStore";
 import { DestinationCard } from "../components/ui/DestinationCard";
 
-import { destinationOptions, filterDestinations, sortDestinations, countDestinationOptions, parseCatalogParams, updateCatalogParams } from '../store/destinationFilters.js';
+import { destinationOptions, filterDestinations, sortDestinations, countDestinationOptions, parseCatalogParams, updateCatalogParams, catalogFilterSummary } from '../store/destinationFilters.js';
 
 const regions = destinationOptions(destinations, 'region');
 const types = destinationOptions(destinations, 'type');
@@ -18,6 +18,7 @@ export default function Destinations() {
   const setOrder = value => setParams(updateCatalogParams(params,'sort',value));
   const filtered = useMemo(() => sortDestinations(filterDestinations(destinations, region, type, search), order), [region, type, search, order]);
 
+  const summary = catalogFilterSummary({region,type,search,order});
   const regionCounts = countDestinationOptions(filterDestinations(destinations, '', type, search), 'region');
   const typeCounts = countDestinationOptions(filterDestinations(destinations, region, '', search), 'type');
 
@@ -57,12 +58,13 @@ export default function Destinations() {
 
         <div className="mt-6 flex items-center gap-4">
           <p role="status">{filtered.length} {filtered.length === 1 ? 'journey' : 'journeys'}</p>
-          {(region || type || search) && <button type="button" className="filter-btn" onClick={() => {
+          {!!summary.length && <button type="button" className="filter-btn" onClick={() => {
             const next = new URLSearchParams(params);
-            ['region','type','q'].forEach(key => next.delete(key));
+            ['region','type','q','sort'].forEach(key => next.delete(key));
             setParams(next);
-          }}>Clear search and filters</button>}
+          }}>Reset catalog view</button>}
         </div>
+        {!!summary.length && <p className="mt-3 text-sm text-white/65">Active: {summary.join(' · ')}</p>}
         {!filtered.length && <p className="mt-8 text-white/65">No journeys match. Try changing one of your filters.</p>}
 
         {/* Cards */}
