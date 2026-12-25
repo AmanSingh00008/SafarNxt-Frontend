@@ -1,9 +1,20 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTravelStore } from '../../store/useTravelStore';
+import { inspectBookingDraft, BOOKING_LIMITS } from '../../store/bookingDraft.js';
 
 export function BookingForm({ journey }) {
-    const { booking, updateBooking } = useTravelStore();
-    const [reviewed, setReviewed] = useState(false);
+    const { booking, updateBooking, clearBooking } = useTravelStore();
+    const [reviewed, setReviewed] = useState(null);
+    const [error, setError] = useState('');
+    const previewHeading = useRef(null);
+    const nameField = useRef(null);
+    const shouldMoveFocus = useRef(false);
+
+    useEffect(() => {
+        if (!shouldMoveFocus.current) return;
+        shouldMoveFocus.current = false;
+        (reviewed ? previewHeading : nameField).current?.focus();
+    }, [reviewed]);
 
     const inputClass =
         'form-input-hover w-full border-b border-black/20 bg-transparent py-4 text-sm ' +
@@ -11,21 +22,33 @@ export function BookingForm({ journey }) {
 
     function submit(e) {
         e.preventDefault();
-        setReviewed(true);
+        const result = inspectBookingDraft(booking);
+        if (result.error) { setError(result.error); return; }
+        setError('');
+        shouldMoveFocus.current = true;
+        setReviewed(result.draft);
     }
 
     if (reviewed)
         return (
             <div className="py-12 text-center">
                 <p className="eyebrow">Demo preview</p>
-                <h3 className="serif mt-4 text-4xl">Your draft is ready.</h3>
+                <h3 ref={previewHeading} tabIndex={-1} className="serif mt-4 text-4xl">Your draft is ready.</h3>
                 {journey && <p className="mt-4">Selected journey: {journey}</p>}
                 <p className="mx-auto mt-4 max-w-sm text-sm text-black/55">
                     Nothing was sent. This demo keeps the draft in this tab.
                 </p>
-                <button className="gold-button mt-6" type="button" onClick={() => setReviewed(false)}>
-                    Edit draft
-                </button>
+                <dl className="mx-auto mt-6 max-w-sm space-y-3 text-left text-sm break-words">
+                    <div><dt className="font-semibold">Name</dt><dd>{reviewed.name}</dd></div>
+                    <div><dt className="font-semibold">Email</dt><dd>{reviewed.email}</dd></div>
+                    {reviewed.style && <div><dt className="font-semibold">Trip style</dt><dd>{reviewed.style}</dd></div>}
+                    {reviewed.date && <div><dt className="font-semibold">Departure</dt><dd>{reviewed.date}</dd></div>}
+                    {reviewed.note && <div><dt className="font-semibold">Notes</dt><dd className="whitespace-pre-wrap">{reviewed.note}</dd></div>}
+                </dl>
+                <div className="flex flex-wrap justify-center gap-3">
+                    <button className="gold-button mt-6" type="button" onClick={() => {shouldMoveFocus.current = true;setReviewed(null);}}>Edit draft</button>
+                    <button className="gold-button mt-6" type="button" onClick={() => {clearBooking();setError('');shouldMoveFocus.current = true;setReviewed(null);}}>Clear draft</button>
+                </div>
             </div>
         );
 
@@ -33,7 +56,10 @@ export function BookingForm({ journey }) {
         <form onSubmit={submit} className="grid gap-x-12 md:grid-cols-2">
             {journey && <p className="md:col-span-2 mb-3">Selected journey: {journey}</p>}
             <p className="md:col-span-2 text-sm text-black/60">Demo form: use sample details. This form does not send an inquiry.</p>
+            {error && <p role="alert" className="md:col-span-2 text-sm text-red-800">{error}</p>}
             <input
+                ref={nameField}
+                maxLength={BOOKING_LIMITS.name}
                 required
                 className={inputClass}
                 aria-label="Name"
@@ -44,6 +70,7 @@ export function BookingForm({ journey }) {
             <input
                 required
                 type="email"
+                maxLength={BOOKING_LIMITS.email}
                 className={inputClass}
                 aria-label="Email address"
                 placeholder="Email address"
@@ -63,6 +90,7 @@ export function BookingForm({ journey }) {
             </select>
             <input
                 className={inputClass}
+                maxLength={BOOKING_LIMITS.date}
                 aria-label="Departure timing"
                 placeholder="When would you like to leave?"
                 value={booking.date || ''}
@@ -71,6 +99,7 @@ export function BookingForm({ journey }) {
             <textarea
                 className={`${inputClass} md:col-span-2`}
                 rows="3"
+                maxLength={BOOKING_LIMITS.note}
                 aria-label="Trip notes"
                 placeholder="Tell us what you are dreaming of"
                 value={booking.note || ''}

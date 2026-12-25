@@ -33,7 +33,7 @@ export default function Contact() {
                         </p>
                     </div>
 
-                    <BookingForm journey={journey?.name} />
+                    <BookingForm key={journey?.id ?? "general"} journey={journey?.name} />
                 </div>
             </div>
         </section>

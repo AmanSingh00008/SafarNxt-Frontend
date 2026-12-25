@@ -14,5 +14,6 @@ export const useTravelStore = create((set) => ({
   setActiveSection: (activeSection) => set({ activeSection }),
   updateBooking: (booking) =>
     set((s) => ({ booking: { ...s.booking, ...booking } })),
+  clearBooking: () => set({ booking: {} }),
   setBookingStep: (bookingStep) => set({ bookingStep }),
 }));
