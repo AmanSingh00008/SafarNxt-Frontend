@@ -4,13 +4,14 @@ import { motion } from "framer-motion";
 import { destinations } from "../store/useTravelStore";
 import { DestinationCard } from "../components/ui/DestinationCard";
 
-import { destinationOptions, filterDestinations, sortDestinations, countDestinationOptions, parseCatalogParams, updateCatalogParams, catalogFilterSummary, travelMonths } from '../store/destinationFilters.js';
+import { destinationOptions, filterDestinations, sortDestinations, countDestinationOptions, parseCatalogParams, updateCatalogParams, catalogFilterSummary, travelMonths, catalogReturnSearch } from '../store/destinationFilters.js';
 
 const regions = destinationOptions(destinations, 'region');
 const types = destinationOptions(destinations, 'type');
 
 export default function Destinations() {
   const [params, setParams] = useSearchParams();
+  const returnSearch = catalogReturnSearch(params, destinations);
   const { region, type, search, order, month = '' } = parseCatalogParams(params, destinations);
   const setRegion = value => setParams(updateCatalogParams(params,'region',value));
   const setType = value => setParams(updateCatalogParams(params,'type',value));
@@ -80,7 +81,7 @@ export default function Destinations() {
           className="mt-14 grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3"
         >
           {filtered.map((d, i) => (
-            <DestinationCard key={d.id} destination={d} index={i} />
+            <DestinationCard key={d.id} destination={d} index={i} catalogSearch={returnSearch} />
           ))}
         </motion.div>
       </div>

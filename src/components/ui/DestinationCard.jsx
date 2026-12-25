@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-export function DestinationCard({ destination, index = 0 }) {
+export function DestinationCard({ destination, index = 0, catalogSearch = "" }) {
     return (
         <motion.article
             initial={{ opacity: 0, y: 25 }}
@@ -12,7 +12,7 @@ export function DestinationCard({ destination, index = 0 }) {
             whileHover={{ y: -6 }}
             className="group cursor-pointer"
         >
-            <Link to={`/destinations/${destination.id}`} className="block">
+            <Link to={{ pathname: `/destinations/${destination.id}`, search: catalogSearch }} className="block">
                 {/* Image with zoom + shimmer overlay */}
                 <div className="img-hover-wrap image-fade aspect-[4/5] bg-white/5">
                     <img

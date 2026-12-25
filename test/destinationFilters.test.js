@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { destinationOptions, filterDestinations, findRequestedJourney, sortDestinations, countDestinationOptions, parseCatalogParams, updateCatalogParams, catalogFilterSummary, isSeasonMonth, relatedJourneys } from '../src/store/destinationFilters.js';
+import { destinationOptions, filterDestinations, findRequestedJourney, sortDestinations, countDestinationOptions, parseCatalogParams, updateCatalogParams, catalogFilterSummary, isSeasonMonth, relatedJourneys, catalogReturnSearch } from '../src/store/destinationFilters.js';
 
 const rows = [
   { id: 'raj', name: 'Rajasthan', region: 'India', type: 'Heritage' },
@@ -53,3 +53,11 @@ test('reports active filters and sort without showing blank search',()=>{assert.
 test("travel month includes inclusive seasons spanning new year",()=>{assert.equal(isSeasonMonth("Oct — Mar","Jan"),true);assert.equal(isSeasonMonth("Nov — Mar","Mar"),true);assert.equal(isSeasonMonth("Oct — Mar","Jul"),false);assert.equal(isSeasonMonth("May — Oct","May"),true);assert.equal(isSeasonMonth("May — Oct","Jan"),false);assert.equal(isSeasonMonth("unknown","Jan"),false);const items=[{...rows[0],season:"Oct — Mar"},{...rows[1],season:"May — Oct"}];assert.deepEqual(filterDestinations(items,"","","","Jan"),[items[0]]);assert.equal(parseCatalogParams(new URLSearchParams("month=Jan"),items).month,"Jan");assert.equal(parseCatalogParams(new URLSearchParams("month=oops"),items).month,undefined);});
 
 test("related journeys exclude current and prefer shared region",()=>{assert.deepEqual(relatedJourneys(rows,rows[0]),[rows[2],rows[1]]);assert.deepEqual(relatedJourneys(rows,rows[2],1),[rows[0]]);assert.deepEqual(relatedJourneys(rows,null),[]);assert.deepEqual(relatedJourneys([rows[0]],rows[0]),[]);});
+
+test("catalog return links preserve validated view and discard unrelated query fields",()=>{
+  const p = new URLSearchParams("region=India&type=Coastal&q=goa+beach&month=Jan&sort=name-desc&ref=other");
+  const result = catalogReturnSearch(p, rows);
+  assert.deepEqual(parseCatalogParams(new URLSearchParams(result), rows), parseCatalogParams(p, rows));
+  assert.equal(new URLSearchParams(result).has("ref"),false);
+  assert.equal(catalogReturnSearch(new URLSearchParams("region=invalid&sort=featured&month=bad"),rows),"");
+});

@@ -1,10 +1,10 @@
 import { lazy, Suspense } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Check, ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
 import { RouteBoundary } from '../components/ui/RouteBoundary';
 import { DestinationCard } from "../components/ui/DestinationCard";
-import { findRequestedJourney, relatedJourneys } from "../store/destinationFilters.js";
+import { findRequestedJourney, relatedJourneys, catalogReturnSearch } from "../store/destinationFilters.js";
 import { destinations } from "../store/useTravelStore";
 
 const Landmark = lazy(() =>
@@ -21,13 +21,16 @@ const INCLUDES = [
 
 export default function DestinationDetail() {
   const { slug } = useParams();
+  const [params] = useSearchParams();
+  const returnSearch = catalogReturnSearch(params, destinations);
+  const catalogLink = { pathname: "/destinations", search: returnSearch };
   const d = findRequestedJourney(destinations, slug);
   if (!d) {
     return (
       <section className="min-h-screen bg-ink px-6 pb-28 pt-40 lg:px-10">
         <h1 className="serif text-5xl">Journey not found</h1>
         <p className="mt-5 text-white/75">This destination is not in the collection.</p>
-        <Link to="/destinations" className="gold-button mt-6">See all journeys</Link>
+        <Link to={catalogLink} className="gold-button mt-6">See all journeys</Link>
       </section>
     );
   }
@@ -49,7 +52,7 @@ export default function DestinationDetail() {
                         flex-col justify-end px-6 pb-16 lg:px-10">
           {/* Back link */}
           <Link
-            to="/destinations"
+            to={catalogLink}
             className="util-link mb-auto mt-12 text-[10px] uppercase
                        tracking-[.15em] text-white/65 hover:text-gold"
           >
@@ -185,7 +188,7 @@ export default function DestinationDetail() {
             <h2 id="related-title" className="serif text-4xl">Other journeys to explore</h2>
             <div className="mt-10 grid gap-6 sm:grid-cols-2">
               {relatedJourneys(destinations, d).map((journey, index) => (
-                <DestinationCard key={journey.id} destination={journey} index={index} />
+                <DestinationCard key={journey.id} destination={journey} index={index} catalogSearch={returnSearch} />
               ))}
             </div>
           </div>

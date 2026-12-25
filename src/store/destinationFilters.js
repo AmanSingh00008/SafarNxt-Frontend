@@ -79,3 +79,13 @@ export function relatedJourneys(rows, current, limit = 2) {
   return rows.filter(row => row.id !== current.id)
     .sort((a,b) => rank(b) - rank(a)).slice(0,limit);
 }
+
+export function catalogReturnSearch(params, rows) {
+  const { region, type, search, order, month } = parseCatalogParams(params, rows);
+  const next = new URLSearchParams();
+  for (const [key, value] of [['region', region], ['type', type], ['q', search], ['month', month], ['sort', order]]) {
+    if (value && !(key === 'sort' && value === 'featured')) next.set(key, value);
+  }
+  const query = next.toString();
+  return query ? '?' + query : '';
+}
