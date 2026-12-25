@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import Lenis from '@studio-freight/lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { getScrollAnchor } from '../store/scrollAnchor.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -70,11 +71,7 @@ export function ScrollProvider({ children }) {
       requestAnimationFrame(() => refreshScroll());
 
       const onAnchorClick = (e) => {
-        const link = e.target.closest('a[href^="#"]');
-        if (!link || link.hasAttribute('data-native-anchor')) return;
-        const href = link.getAttribute('href');
-        if (!href || href === '#') return;
-        const target = document.querySelector(href);
+        const target = getScrollAnchor(e, document);
         if (!target) return;
         e.preventDefault();
         lenis.scrollTo(target);
