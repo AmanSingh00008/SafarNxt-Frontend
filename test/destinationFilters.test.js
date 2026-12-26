@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { destinationOptions, filterDestinations, findRequestedJourney, sortDestinations, countDestinationOptions, parseCatalogParams, updateCatalogParams, catalogFilterSummary, isSeasonMonth, relatedJourneys, catalogReturnSearch } from '../src/store/destinationFilters.js';
+import { destinationOptions, filterDestinations, findRequestedJourney, sortDestinations, countDestinationOptions, parseCatalogParams, updateCatalogParams, catalogFilterSummary, isSeasonMonth, countTravelMonths, relatedJourneys, catalogReturnSearch } from '../src/store/destinationFilters.js';
 
 const rows = [
   { id: 'raj', name: 'Rajasthan', region: 'India', type: 'Heritage' },
@@ -60,4 +60,21 @@ test("catalog return links preserve validated view and discard unrelated query f
   assert.deepEqual(parseCatalogParams(new URLSearchParams(result), rows), parseCatalogParams(p, rows));
   assert.equal(new URLSearchParams(result).has("ref"),false);
   assert.equal(catalogReturnSearch(new URLSearchParams("region=invalid&sort=featured&month=bad"),rows),"");
+});
+
+test("travel month counts respect other facets and include wraparound seasons", () => {
+  const catalog=[
+    {...rows[0], season:"Oct — Mar"},
+    {...rows[1], season:"May — Oct"},
+    {...rows[2], season:"Jan — Feb"},
+  ];
+  const all=countTravelMonths(catalog);
+  assert.equal(all.get("Jan"),2);
+  assert.equal(all.get("Oct"),2);
+  assert.equal(all.get("Apr"),0);
+  const india=countTravelMonths(filterDestinations(catalog,"India","Coastal","goa"));
+  assert.equal(india.get("Jan"),1);
+  assert.equal(india.get("Feb"),1);
+  assert.equal(india.get("Mar"),0);
+  assert.equal( countTravelMonths([]).size,12);
 });

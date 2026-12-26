@@ -10,6 +10,11 @@ export function isSeasonMonth(season, month) {
   return start <= end ? index >= start && index <= end : index >= start || index <= end;
 }
 
+// Count matching journeys in each month after applying all non-month facets.
+export function countTravelMonths(rows) {
+  return new Map(travelMonths.map(month => [month, rows.filter(row => isSeasonMonth(row.season, month)).length]));
+}
+
 export function destinationOptions(rows, key) {
   return [...new Set(rows.map(row => row[key]))].sort();
 }

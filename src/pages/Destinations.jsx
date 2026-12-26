@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { destinations } from "../store/useTravelStore";
 import { DestinationCard } from "../components/ui/DestinationCard";
 
-import { destinationOptions, filterDestinations, sortDestinations, countDestinationOptions, parseCatalogParams, updateCatalogParams, catalogFilterSummary, travelMonths, catalogReturnSearch } from '../store/destinationFilters.js';
+import { destinationOptions, filterDestinations, sortDestinations, countDestinationOptions, parseCatalogParams, updateCatalogParams, catalogFilterSummary, travelMonths, countTravelMonths, catalogReturnSearch } from '../store/destinationFilters.js';
 
 const regions = destinationOptions(destinations, 'region');
 const types = destinationOptions(destinations, 'type');
@@ -23,6 +23,7 @@ export default function Destinations() {
   const summary = catalogFilterSummary({region,type,search,order,month});
   const regionCounts = countDestinationOptions(filterDestinations(destinations, '', type, search, month), 'region');
   const typeCounts = countDestinationOptions(filterDestinations(destinations, region, '', search, month), 'type');
+  const monthCounts = countTravelMonths(filterDestinations(destinations, region, type, search));
 
   return (
     <section className="min-h-screen bg-ink px-6 pb-28 pt-40 lg:px-10">
@@ -52,7 +53,7 @@ export default function Destinations() {
           <label className="text-sm">Travel month
             <select className="ml-2 bg-ink p-2" value={month} onChange={event => setMonth(event.target.value)}>
               <option value="">Any month</option>
-              {travelMonths.map(value => <option key={value} value={value}>{value}</option>)}
+              {travelMonths.map(value => <option key={value} value={value}>{value} ({monthCounts.get(value) ?? 0})</option>)}
             </select>
           </label>
           <label className="text-sm">Sort journeys
