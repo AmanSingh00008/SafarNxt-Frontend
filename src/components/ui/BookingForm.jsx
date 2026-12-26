@@ -5,15 +5,29 @@ import { inspectBookingDraft, BOOKING_LIMITS } from '../../store/bookingDraft.js
 export function BookingForm({ journey }) {
     const { booking, updateBooking, clearBooking } = useTravelStore();
     const [reviewed, setReviewed] = useState(null);
-    const [error, setError] = useState('');
+    const [issue, setIssue] = useState(null);
     const previewHeading = useRef(null);
-    const nameField = useRef(null);
+    const fields = useRef({});
+    function fieldProps(name) {
+        return {
+            ref: element => { fields.current[name] = element; },
+            'aria-invalid': issue?.field === name || undefined,
+            'aria-describedby': issue?.field === name ? 'booking-field-error' : undefined,
+        };
+    }
+    function changeField(name, value) {
+        updateBooking({ [name]: value });
+        if (issue?.field === name) setIssue(null);
+    }
+    useEffect(() => {
+        if (issue) fields.current[issue.field]?.focus();
+    }, [issue]);
     const shouldMoveFocus = useRef(false);
 
     useEffect(() => {
         if (!shouldMoveFocus.current) return;
         shouldMoveFocus.current = false;
-        (reviewed ? previewHeading : nameField).current?.focus();
+        (reviewed ? previewHeading.current : fields.current.name)?.focus();
     }, [reviewed]);
 
     const inputClass =
@@ -23,8 +37,8 @@ export function BookingForm({ journey }) {
     function submit(e) {
         e.preventDefault();
         const result = inspectBookingDraft(booking);
-        if (result.error) { setError(result.error); return; }
-        setError('');
+        if (result.error) { setIssue(result); return; }
+        setIssue(null);
         shouldMoveFocus.current = true;
         setReviewed(result.draft);
     }
@@ -47,7 +61,7 @@ export function BookingForm({ journey }) {
                 </dl>
                 <div className="flex flex-wrap justify-center gap-3">
                     <button className="gold-button mt-6" type="button" onClick={() => {shouldMoveFocus.current = true;setReviewed(null);}}>Edit draft</button>
-                    <button className="gold-button mt-6" type="button" onClick={() => {clearBooking();setError('');shouldMoveFocus.current = true;setReviewed(null);}}>Clear draft</button>
+                    <button className="gold-button mt-6" type="button" onClick={() => {clearBooking();setIssue(null);shouldMoveFocus.current = true;setReviewed(null);}}>Clear draft</button>
                 </div>
             </div>
         );
@@ -56,32 +70,34 @@ export function BookingForm({ journey }) {
         <form onSubmit={submit} className="grid gap-x-12 md:grid-cols-2">
             {journey && <p className="md:col-span-2 mb-3">Selected journey: {journey}</p>}
             <p className="md:col-span-2 text-sm text-black/60">Demo form: use sample details. This form does not send an inquiry.</p>
-            {error && <p role="alert" className="md:col-span-2 text-sm text-red-800">{error}</p>}
+            {issue && <p id="booking-field-error" role="alert" className="md:col-span-2 text-sm text-red-800">{issue.error}</p>}
             <input
-                ref={nameField}
+                {...fieldProps('name')}
                 maxLength={BOOKING_LIMITS.name}
                 required
                 className={inputClass}
                 aria-label="Name"
                 placeholder="Your name"
                 value={booking.name || ''}
-                onChange={(e) => updateBooking({ name: e.target.value })}
+                onChange={(e) => changeField('name', e.target.value)}
             />
             <input
                 required
                 type="email"
                 maxLength={BOOKING_LIMITS.email}
                 className={inputClass}
+                {...fieldProps('email')}
                 aria-label="Email address"
                 placeholder="Email address"
                 value={booking.email || ''}
-                onChange={(e) => updateBooking({ email: e.target.value })}
+                onChange={(e) => changeField('email', e.target.value)}
             />
             <select
+                {...fieldProps('style')}
                 aria-label="Trip style"
                 className={inputClass}
                 value={booking.style || ''}
-                onChange={(e) => updateBooking({ style: e.target.value })}
+                onChange={(e) => changeField('style', e.target.value)}
             >
                 <option value="">Trip style</option>
                 <option>Culture &amp; heritage</option>
@@ -91,19 +107,21 @@ export function BookingForm({ journey }) {
             <input
                 className={inputClass}
                 maxLength={BOOKING_LIMITS.date}
+                {...fieldProps('date')}
                 aria-label="Departure timing"
                 placeholder="When would you like to leave?"
                 value={booking.date || ''}
-                onChange={(e) => updateBooking({ date: e.target.value })}
+                onChange={(e) => changeField('date', e.target.value)}
             />
             <textarea
                 className={`${inputClass} md:col-span-2`}
                 rows="3"
                 maxLength={BOOKING_LIMITS.note}
+                {...fieldProps('note')}
                 aria-label="Trip notes"
                 placeholder="Tell us what you are dreaming of"
                 value={booking.note || ''}
-                onChange={(e) => updateBooking({ note: e.target.value })}
+                onChange={(e) => changeField('note', e.target.value)}
             />
             <button className="gold-button mt-7 w-fit" type="submit">
                 Preview draft

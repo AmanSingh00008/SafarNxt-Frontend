@@ -13,3 +13,13 @@ test('enforces every local draft length limit and permits omitted optional field
   for(const field of Object.keys(BOOKING_LIMITS)) assert.ok(inspectBookingDraft({...base,[field]:'x'.repeat(BOOKING_LIMITS[field]+1)}).error);
   assert.deepEqual(inspectBookingDraft({name:'Demo',email:'demo@example.com'}).draft,{name:'Demo',email:'demo@example.com',style:'',date:'',note:''});
 });
+
+test('identifies the specific invalid field for accessible focus and accepts null input safely',()=>{
+  for (const [field,value] of [['name',' '],['email','invalid'],['style','unknown'],['date','x'.repeat(121)],['note','x'.repeat(1001)]]) {
+    const issue=inspectBookingDraft({...base,[field]:value});
+    assert.equal(issue.field,field);
+    assert.equal(typeof issue.error,'string');
+  }
+  assert.equal(inspectBookingDraft(null).field,'name');
+  assert.equal(inspectBookingDraft({...base,name:'x'.repeat(101)}).field,'name');
+});
