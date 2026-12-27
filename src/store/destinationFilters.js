@@ -78,11 +78,21 @@ export function catalogFilterSummary({region,type,search,order,month}) {
   return summary;
 }
 
-export function relatedJourneys(rows, current, limit = 2) {
+export function relatedJourneys(rows, current, limit = 2, preferredMonth = '') {
   if (!current || !Number.isInteger(limit) || limit < 1) return [];
-  const rank = row => Number(row.type === current.type) + Number(row.region === current.region) * 2;
-  return rows.filter(row => row.id !== current.id)
-    .sort((a,b) => rank(b) - rank(a)).slice(0,limit);
+  const currentMonths = travelMonths.filter(month => isSeasonMonth(current.season, month));
+  const monthRequested = travelMonths.includes(preferredMonth);
+  const rank = row => ({
+    month: Number(monthRequested && isSeasonMonth(row.season, preferredMonth)),
+    similarity: Number(row.type === current.type) + Number(row.region === current.region) * 2,
+    seasonOverlap: currentMonths.filter(month => isSeasonMonth(row.season, month)).length
+  });
+  const candidates = rows.filter(row => row.id !== current.id).map(row => ({row, ...rank(row)}));
+  // Honor the travel month from the catalog; where the date fits equally well,
+  // prefer geographic/type similarity and then shared travel seasons.
+  return candidates.sort((a,b) => b.month - a.month ||
+    b.similarity - a.similarity || b.seasonOverlap - a.seasonOverlap)
+    .slice(0,limit).map(candidate => candidate.row);
 }
 
 export function catalogReturnSearch(params, rows) {

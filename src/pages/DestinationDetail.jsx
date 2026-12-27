@@ -35,6 +35,8 @@ export default function DestinationDetail() {
     );
   }
 
+  const recommendations = relatedJourneys(destinations, d, 2, params.get('month'));
+
   return (
     <>
       {/* ── Hero image ────────────────────────────────────────────── */}
@@ -182,12 +184,12 @@ export default function DestinationDetail() {
 
         </div>
       </section>
-      {relatedJourneys(destinations, d).length > 0 && (
+      {recommendations.length > 0 && (
         <section className="bg-ink px-6 pb-24 lg:px-10" aria-labelledby="related-title">
           <div className="mx-auto max-w-7xl">
             <h2 id="related-title" className="serif text-4xl">Other journeys to explore</h2>
             <div className="mt-10 grid gap-6 sm:grid-cols-2">
-              {relatedJourneys(destinations, d).map((journey, index) => (
+              {recommendations.map((journey, index) => (
                 <DestinationCard key={journey.id} destination={journey} index={index} catalogSearch={returnSearch} />
               ))}
             </div>

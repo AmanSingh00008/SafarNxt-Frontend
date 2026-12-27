@@ -78,3 +78,13 @@ test("travel month counts respect other facets and include wraparound seasons", 
   assert.equal(india.get("Mar"),0);
   assert.equal( countTravelMonths([]).size,12);
 });
+
+
+test("related recommendations respect travel months and prefer overlapping seasons when otherwise tied", () => {
+  const current={...rows[0],season:"Nov — Mar"};
+  const catalog=[current,{...rows[1],season:"Jun — Sep"}, {...rows[2],season:"May — Oct"}, {id:"winter",name:"Winter escape",region:"Asia",type:"Culture",season:"Dec — Feb"}];
+  assert.deepEqual(relatedJourneys(catalog,current,2,"Jan").map(row=>row.id),["winter","goa"]);
+  assert.deepEqual(relatedJourneys(catalog,current).map(row=>row.id),["goa","winter"]);
+  assert.deepEqual(relatedJourneys(catalog,current,2,"invalid").map(row=>row.id),["goa","winter"]);
+  assert.deepEqual(catalog.map(row=>row.id),["raj","amalfi","goa","winter"]);
+});
