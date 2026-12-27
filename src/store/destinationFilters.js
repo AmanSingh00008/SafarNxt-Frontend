@@ -67,6 +67,12 @@ export function updateCatalogParams(params,key,value) {
   return next;
 }
 
+export function clearCatalogParams(params) {
+  const next = new URLSearchParams(params);
+  for (const key of ['region','type','q','sort','month']) next.delete(key);
+  return next;
+}
+
 export function catalogFilterSummary({region,type,search,order,month}) {
   const summary=[];
   if(region) summary.push(region);

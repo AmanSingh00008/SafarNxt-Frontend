@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { destinationOptions, filterDestinations, findRequestedJourney, sortDestinations, countDestinationOptions, parseCatalogParams, updateCatalogParams, catalogFilterSummary, isSeasonMonth, countTravelMonths, relatedJourneys, catalogReturnSearch } from '../src/store/destinationFilters.js';
+import { destinationOptions, filterDestinations, findRequestedJourney, sortDestinations, countDestinationOptions, parseCatalogParams, updateCatalogParams, catalogFilterSummary, isSeasonMonth, countTravelMonths, relatedJourneys, catalogReturnSearch, clearCatalogParams } from '../src/store/destinationFilters.js';
 
 const rows = [
   { id: 'raj', name: 'Rajasthan', region: 'India', type: 'Heritage' },
@@ -87,4 +87,13 @@ test("related recommendations respect travel months and prefer overlapping seaso
   assert.deepEqual(relatedJourneys(catalog,current).map(row=>row.id),["goa","winter"]);
   assert.deepEqual(relatedJourneys(catalog,current,2,"invalid").map(row=>row.id),["goa","winter"]);
   assert.deepEqual(catalog.map(row=>row.id),["raj","amalfi","goa","winter"]);
+});
+
+
+test("resetting catalog view drops every catalog facet and preserves unrelated URL values",()=>{
+ const p = new URLSearchParams("region=India&type=Coastal&q=goa&sort=name-asc&month=Jan&ref=campaign&ref=homepage");
+ const result=clearCatalogParams(p);
+ assert.deepEqual([...result],[["ref","campaign"],["ref","homepage"]]);
+ assert.equal(p.get("month"),"Jan");
+ assert.equal(p.get("q"),"goa");
 });

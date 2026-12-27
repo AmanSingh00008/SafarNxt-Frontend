@@ -1,16 +1,17 @@
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { destinations } from "../store/useTravelStore";
 import { DestinationCard } from "../components/ui/DestinationCard";
 
-import { destinationOptions, filterDestinations, sortDestinations, countDestinationOptions, parseCatalogParams, updateCatalogParams, catalogFilterSummary, travelMonths, countTravelMonths, catalogReturnSearch } from '../store/destinationFilters.js';
+import { destinationOptions, filterDestinations, sortDestinations, countDestinationOptions, parseCatalogParams, updateCatalogParams, catalogFilterSummary, travelMonths, countTravelMonths, catalogReturnSearch, clearCatalogParams } from '../store/destinationFilters.js';
 
 const regions = destinationOptions(destinations, 'region');
 const types = destinationOptions(destinations, 'type');
 
 export default function Destinations() {
   const [params, setParams] = useSearchParams();
+  const searchInput = useRef(null);
   const returnSearch = catalogReturnSearch(params, destinations);
   const { region, type, search, order, month = '' } = parseCatalogParams(params, destinations);
   const setRegion = value => setParams(updateCatalogParams(params,'region',value));
@@ -35,7 +36,7 @@ export default function Destinations() {
 
         <div className="mt-12 flex flex-wrap gap-5 border-y border-white/10 py-5">
           <label className="text-sm">Search destinations, trip types, seasons or highlights
-            <input className="ml-2 bg-ink p-2" type="search" maxLength={120} value={search}
+            <input ref={searchInput} className="ml-2 bg-ink p-2" type="search" maxLength={120} value={search}
               onChange={event => setSearch(event.target.value)} />
           </label>
           <label className="text-sm">Region
@@ -68,9 +69,10 @@ export default function Destinations() {
         <div className="mt-6 flex items-center gap-4">
           <p role="status">{filtered.length} {filtered.length === 1 ? 'journey' : 'journeys'}</p>
           {!!summary.length && <button type="button" className="filter-btn" onClick={() => {
-            const next = new URLSearchParams(params);
-            ['region','type','q','sort','month'].forEach(key => next.delete(key));
-            setParams(next);
+            // The reset button disappears when the filters clear; keep keyboard
+            // users on the persistent search control instead of dropping focus.
+            searchInput.current?.focus();
+            setParams(clearCatalogParams(params));
           }}>Reset catalog view</button>}
         </div>
         {!!summary.length && <p className="mt-3 text-sm text-white/65">Active: {summary.join(' · ')}</p>}
