@@ -23,3 +23,12 @@ test('identifies the specific invalid field for accessible focus and accepts nul
   assert.equal(inspectBookingDraft(null).field,'name');
   assert.equal(inspectBookingDraft({...base,name:'x'.repeat(101)}).field,'name');
 });
+
+test('sample email validation agrees with form address syntax for malformed labels',()=>{
+  for (const email of ['sample@bad..example','sample@-demo.example','sample@demo-.example','sample@demo$example','sample@demo.'+'x'.repeat(64),'foo\\bar@example.com']) {
+    assert.equal(inspectBookingDraft({...base,email}).field,'email',email);
+  }
+  for (const email of ['sample+demo@example.com','sample@localhost','a.b@a-b.example','sample@'+ 'x'.repeat(63)+'.com']) {
+    assert.equal(inspectBookingDraft({...base,email}).draft.email,email);
+  }
+});

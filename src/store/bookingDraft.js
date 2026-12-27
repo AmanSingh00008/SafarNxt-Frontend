@@ -13,7 +13,10 @@ export function inspectBookingDraft(booking = {}) {
     }
     draft.style = typeof booking.style === 'string' ? booking.style : '';
     if (!draft.name) return { field: 'name', error: 'Please enter a name.' };
-    if (!/^[^\s@]+@[^\s@]+$/.test(draft.email)) return { field: 'email', error: 'Please enter a valid sample email.' };
+    // Align programmatic preview validation with the form's type=email
+    // constraint: ASCII mailbox text and legal DNS label boundaries.
+    const sampleEmail = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
+    if (!sampleEmail.test(draft.email)) return { field: 'email', error: 'Please enter a valid sample email.' };
     if (!TRIP_STYLES.has(draft.style)) return { field: 'style', error: 'Please choose an available trip style.' };
     return { draft };
 }
