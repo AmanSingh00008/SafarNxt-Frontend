@@ -3,7 +3,7 @@ export const travelMonths = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Se
 export function isSeasonMonth(season, month) {
   if (!month) return true;
   const index = travelMonths.indexOf(month);
-  const range = String(season ?? '').split(/\s*[—–-]\s*/);
+  const range = String(season ?? '').trim().split(/\s*[—–-]\s*/);
   const start = travelMonths.indexOf(range[0]);
   const end = travelMonths.indexOf(range[1] ?? range[0]);
   if (index < 0 || start < 0 || end < 0 || range.length > 2) return false;
@@ -23,9 +23,11 @@ export function filterDestinations(rows, region, type, search = '', month = '') 
   const normalize = value => String(value ?? '').normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase('en');
   const terms = normalize(search).trim().split(/\s+/).filter(Boolean);
   return rows.filter(row => {
+    if ((region !== '' && row.region !== region) || (type !== '' && row.type !== type) ||
+        !isSeasonMonth(row.season, month)) return false;
+    if (!terms.length) return true;
     const fields = [row.name, row.region, row.type, row.season, row.blurb].map(normalize);
-    return terms.every(term => fields.some(field => field.includes(term))) &&
-      (region === '' || row.region === region) && (type === '' || row.type === type) && isSeasonMonth(row.season, month);
+    return terms.every(term => fields.some(field => field.includes(term)));
   });
 }
 

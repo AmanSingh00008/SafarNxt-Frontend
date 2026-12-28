@@ -97,3 +97,12 @@ test("resetting catalog view drops every catalog facet and preserves unrelated U
  assert.equal(p.get("month"),"Jan");
  assert.equal(p.get("q"),"goa");
 });
+
+
+test("catalog filters skip search-field work for excluded rows and empty queries", () => {
+  const filteredOut = { region: 'Europe', type: 'Coastal', get name() { throw new Error('unnecessary search work'); } };
+  const matching = { region: 'India', type: 'Coastal', name: 'Goa' };
+  assert.deepEqual(filterDestinations([filteredOut, matching], 'India', '', 'goa'), [matching]);
+  assert.deepEqual(filterDestinations([filteredOut, matching], '', '', ''), [filteredOut, matching]);
+  assert.equal(isSeasonMonth('  Nov – Feb  ', 'Jan'), true);
+});
