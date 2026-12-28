@@ -20,3 +20,20 @@ export function inspectBookingDraft(booking = {}) {
     if (!TRIP_STYLES.has(draft.style)) return { field: 'style', error: 'Please choose an available trip style.' };
     return { draft };
 }
+
+// Only recognized sample fields count; empty/whitespace-only drafts can leave
+// without an unnecessary warning. No data is saved to persistent storage.
+export function hasBookingDraft(booking) {
+    if (!booking || typeof booking !== 'object') return false;
+    return [...Object.keys(BOOKING_LIMITS), 'style'].some(field =>
+        typeof booking[field] === 'string' && booking[field].trim() !== '');
+}
+
+export function protectBookingDraft(target) {
+    const preventLoss = event => {
+        event.preventDefault();
+        event.returnValue = '';
+    };
+    target.addEventListener('beforeunload', preventLoss);
+    return () => target.removeEventListener('beforeunload', preventLoss);
+}

@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, Routes, Route, useLocation } from 'react-router-dom';
@@ -6,6 +6,8 @@ import { Navbar } from './components/ui/Navbar';
 import { Footer } from './components/ui/Footer';
 import { RouteBoundary } from './components/ui/RouteBoundary';
 import './styles.css';
+import { useTravelStore } from './store/useTravelStore';
+import { hasBookingDraft, protectBookingDraft } from './store/bookingDraft.js';
 import { ScrollProvider } from './providers/ScrollProvider';
 
 const Home = lazy(() => import('./pages/Home'));
@@ -28,6 +30,12 @@ function CurrentRoute({ children }) {
   return <RouteBoundary key={pathname}>{children}</RouteBoundary>;
 }
 function App() {
+  // The local demo draft stays in the store across route transitions. Guard
+  // accidental tab closes/reloads from any route, but not empty drafts.
+  const hasDraft = useTravelStore(state => hasBookingDraft(state.booking));
+  useEffect(() => {
+    if (hasDraft) return protectBookingDraft(window);
+  }, [hasDraft]);
   return (
     <MotionConfig reducedMotion="user"><BrowserRouter>
       <ScrollProvider>

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { inspectBookingDraft, BOOKING_LIMITS } from '../src/store/bookingDraft.js';
+import { inspectBookingDraft, BOOKING_LIMITS, hasBookingDraft, protectBookingDraft } from '../src/store/bookingDraft.js';
 const base = { name: ' Sample Person ', email: ' demo@example.com ', style: 'Culture & heritage', date: ' June ', note: ' Test only ' };
 test('normalizes the local sample draft without mutating inputs', () => {
   assert.deepEqual(inspectBookingDraft(base), { draft: { name:'Sample Person', email:'demo@example.com', style:'Culture & heritage', date:'June', note:'Test only' } });
@@ -31,4 +31,27 @@ test('sample email validation agrees with form address syntax for malformed labe
   for (const email of ['sample+demo@example.com','sample@localhost','a.b@a-b.example','sample@'+ 'x'.repeat(63)+'.com']) {
     assert.equal(inspectBookingDraft({...base,email}).draft.email,email);
   }
+});
+
+test('only recognized, nonempty sample fields warrant an unsaved draft warning', () => {
+  for (const entry of [null, undefined, {}, {name:'  ', email: '', note:'\n'}, {other:'unknown'}, {name:42}]) {
+    assert.equal(hasBookingDraft(entry), false);
+  }
+  for (const field of [...Object.keys(BOOKING_LIMITS), 'style']) {
+    assert.equal(hasBookingDraft({[field]:' sample '}), true);
+  }
+});
+test('beforeunload protection prevents accidental loss and cleanly removes the same handler', () => {
+  let handler;
+  const target = {
+    addEventListener(type, callback) { assert.equal(type,'beforeunload'); handler = callback; },
+    removeEventListener(type, callback) { assert.equal(type,'beforeunload'); assert.equal(callback,handler); handler = undefined; }
+  };
+  const cleanup = protectBookingDraft(target);
+  const event = { prevented: false, preventDefault() { this.prevented = true; } };
+  handler(event);
+  assert.equal(event.prevented,true);
+  assert.equal(event.returnValue,'');
+  cleanup();
+  assert.equal(handler,undefined);
 });
