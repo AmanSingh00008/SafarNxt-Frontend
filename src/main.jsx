@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect } from 'react';
+import React, { Suspense, lazy, useEffect, useRef } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, Routes, Route, useLocation } from 'react-router-dom';
@@ -6,7 +6,8 @@ import { Navbar } from './components/ui/Navbar';
 import { Footer } from './components/ui/Footer';
 import { RouteBoundary } from './components/ui/RouteBoundary';
 import './styles.css';
-import { useTravelStore } from './store/useTravelStore';
+import { useTravelStore, destinations } from './store/useTravelStore';
+import { syncPageNavigation } from './store/pageNavigation.js';
 import { hasBookingDraft, protectBookingDraft } from './store/bookingDraft.js';
 import { ScrollProvider } from './providers/ScrollProvider';
 
@@ -27,6 +28,11 @@ function MissingRoute() {
 }
 function CurrentRoute({ children }) {
   const { pathname } = useLocation();
+  const previousPathname = useRef(null);
+  useEffect(() => {
+    syncPageNavigation(document, pathname, previousPathname.current, destinations);
+    previousPathname.current = pathname;
+  }, [pathname]);
   return <RouteBoundary key={pathname}>{children}</RouteBoundary>;
 }
 function App() {
