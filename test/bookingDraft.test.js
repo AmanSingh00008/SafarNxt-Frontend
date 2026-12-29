@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { inspectBookingDraft, BOOKING_LIMITS, hasBookingDraft, protectBookingDraft } from '../src/store/bookingDraft.js';
+import { inspectBookingDraft, BOOKING_LIMITS, hasBookingDraft, protectBookingDraft, hasBookingInput } from '../src/store/bookingDraft.js';
 const base = { name: ' Sample Person ', email: ' demo@example.com ', style: 'Culture & heritage', date: ' June ', note: ' Test only ' };
 test('normalizes the local sample draft without mutating inputs', () => {
   assert.deepEqual(inspectBookingDraft(base), { draft: { name:'Sample Person', email:'demo@example.com', style:'Culture & heritage', date:'June', note:'Test only' } });
@@ -54,4 +54,14 @@ test('beforeunload protection prevents accidental loss and cleanly removes the s
   assert.equal(event.returnValue,'');
   cleanup();
   assert.equal(handler,undefined);
+});
+
+test('draft reset is available for invalid and whitespace-only input, but not empty or unrelated fields', () => {
+    for (const value of [null, {}, {note:''}, {other:'demo'}, {email:123}]) assert.equal(hasBookingInput(value),false);
+    for (const field of [...Object.keys(BOOKING_LIMITS), 'style']) {
+        assert.equal(hasBookingInput({[field]:' '}),true);
+        assert.equal(hasBookingInput({[field]:'invalid sample'}),true);
+    }
+    assert.equal(hasBookingInput({name:' '}),true);
+    assert.equal(hasBookingDraft({name:' '}),false);
 });

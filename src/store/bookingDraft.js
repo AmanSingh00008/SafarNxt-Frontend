@@ -37,3 +37,11 @@ export function protectBookingDraft(target) {
     target.addEventListener('beforeunload', preventLoss);
     return () => target.removeEventListener('beforeunload', preventLoss);
 }
+
+// Unlike the leave-page warning, clearing a draft must also be possible for
+// invalid or whitespace-only input that is still visible in the form.
+export function hasBookingInput(booking) {
+    if (!booking || typeof booking !== 'object') return false;
+    return [...Object.keys(BOOKING_LIMITS), 'style'].some(field =>
+        typeof booking[field] === 'string' && booking[field].length > 0);
+}

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTravelStore } from '../../store/useTravelStore';
-import { inspectBookingDraft, BOOKING_LIMITS } from '../../store/bookingDraft.js';
+import { inspectBookingDraft, BOOKING_LIMITS, hasBookingInput } from '../../store/bookingDraft.js';
 
 export function BookingForm({ journey }) {
     const { booking, updateBooking, clearBooking } = useTravelStore();
     const [reviewed, setReviewed] = useState(null);
     const [issue, setIssue] = useState(null);
+    const [cleared, setCleared] = useState(false);
     const previewHeading = useRef(null);
     const fields = useRef({});
     function fieldProps(name) {
@@ -17,6 +18,7 @@ export function BookingForm({ journey }) {
     }
     function changeField(name, value) {
         updateBooking({ [name]: value });
+        if (cleared) setCleared(false);
         if (issue?.field === name) setIssue(null);
     }
     useEffect(() => {
@@ -34,8 +36,19 @@ export function BookingForm({ journey }) {
         'form-input-hover w-full border-b border-black/20 bg-transparent py-4 text-sm ' +
         'outline-none placeholder:text-black/40 focus:border-gold transition-all duration-300';
 
+    function clearDraft() {
+        clearBooking();
+        setIssue(null);
+        setCleared(true);
+        if (reviewed) {
+            shouldMoveFocus.current = true;
+            setReviewed(null);
+        } else fields.current.name?.focus();
+    }
+
     function submit(e) {
         e.preventDefault();
+        setCleared(false);
         const result = inspectBookingDraft(booking);
         if (result.error) { setIssue(result); return; }
         setIssue(null);
@@ -61,15 +74,16 @@ export function BookingForm({ journey }) {
                 </dl>
                 <div className="flex flex-wrap justify-center gap-3">
                     <button className="gold-button mt-6" type="button" onClick={() => {shouldMoveFocus.current = true;setReviewed(null);}}>Edit draft</button>
-                    <button className="gold-button mt-6" type="button" onClick={() => {clearBooking();setIssue(null);shouldMoveFocus.current = true;setReviewed(null);}}>Clear draft</button>
+                    <button className="gold-button mt-6" type="button" onClick={clearDraft}>Clear draft</button>
                 </div>
             </div>
         );
 
     return (
-        <form onSubmit={submit} className="grid gap-x-12 md:grid-cols-2">
+        <form onSubmit={submit} autoComplete="off" className="grid gap-x-12 md:grid-cols-2">
             {journey && <p className="md:col-span-2 mb-3">Selected journey: {journey}</p>}
             <p className="md:col-span-2 text-sm text-black/60">Demo form: use sample details. This form does not send an inquiry.</p>
+            {cleared && <p role="status" className="md:col-span-2 text-sm">Draft cleared. Nothing was sent.</p>}
             {issue && <p id="booking-field-error" role="alert" className="md:col-span-2 text-sm text-red-800">{issue.error}</p>}
             <input
                 {...fieldProps('name')}
@@ -123,9 +137,13 @@ export function BookingForm({ journey }) {
                 value={booking.note || ''}
                 onChange={(e) => changeField('note', e.target.value)}
             />
-            <button className="gold-button mt-7 w-fit" type="submit">
-                Preview draft
-            </button>
+            <div className="md:col-span-2 mt-7 flex flex-wrap items-center gap-4">
+                <button className="gold-button w-fit" type="submit">
+                    Preview draft
+                </button>
+                <button className="underline underline-offset-4 disabled:opacity-40" type="button"
+                    disabled={!hasBookingInput(booking)} onClick={clearDraft}>Clear draft</button>
+            </div>
         </form>
     );
 }
