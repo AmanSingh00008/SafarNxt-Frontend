@@ -20,7 +20,11 @@ export function destinationOptions(rows, key) {
 }
 
 export function filterDestinations(rows, region, type, search = '', month = '') {
-  const normalize = value => String(value ?? '').normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase('en');
+  // Treat typography variants in catalog copy and typed queries consistently.
+  const normalize = value => String(value ?? '').normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .replace(/[’‘'\p{Pd}]/gu, ' ')
+    .toLocaleLowerCase('en');
   const terms = normalize(search).trim().split(/\s+/).filter(Boolean);
   return rows.filter(row => {
     if ((region !== '' && row.region !== region) || (type !== '' && row.type !== type) ||

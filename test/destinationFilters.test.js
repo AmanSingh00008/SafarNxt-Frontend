@@ -106,3 +106,15 @@ test("catalog filters skip search-field work for excluded rows and empty queries
   assert.deepEqual(filterDestinations([filteredOut, matching], '', '', ''), [filteredOut, matching]);
   assert.equal(isSeasonMonth('  Nov – Feb  ', 'Jan'), true);
 });
+
+test('accepts straight or curly apostrophes and differently spaced season dashes', () => {
+  const item = { id: 'azur', name: 'Côte d’Azur', region: 'Europe', type: 'Coastal', season: 'May — Oct', blurb: 'Boat rides' };
+  const other = { id: 'goa', name: 'Goa', region: 'India', type: 'Coastal', season: 'Nov — Mar' };
+  const catalog = [item, other];
+  for (const query of ["Cote d'Azur", "côte d’azur", "Cote d Azur", "May-Oct", "may – oct"]) {
+    assert.deepEqual(filterDestinations(catalog, '', '', query), [item], query);
+  }
+  assert.deepEqual(filterDestinations(catalog, 'India', '', "d'Azur"), []);
+  assert.deepEqual(filterDestinations(catalog, '', '', 'May-Oct', 'Jan'), []);
+  assert.deepEqual(filterDestinations(catalog, '', '', 'Nov—Mar'), [other]);
+});
